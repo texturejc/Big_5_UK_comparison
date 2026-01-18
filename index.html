@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Five Personality Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Home page styles */
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .hero h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .traits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 40px 0;
+        }
+
+        .trait {
+            background: #f8f9fa;
+            padding: 20px 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .trait-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .trait-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .info {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info ul {
+            color: #666;
+            margin-left: 20px;
+        }
+
+        .info li {
+            margin: 8px 0;
+        }
+
+        /* Questionnaire styles */
+        .progress-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .intro h1 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .scale-legend {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 0.85em;
+        }
+
+        .scale-item {
+            text-align: center;
+            color: #666;
+        }
+
+        .scale-number {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+
+        .question:hover {
+            background: #f0f4ff;
+        }
+
+        .question.answered {
+            background: #e8f5e9;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            color: #333;
+            font-size: 1.05em;
+            line-height: 1.4;
+        }
+
+        .question-text::before {
+            content: "I see myself as someone who... ";
+            color: #888;
+            font-style: italic;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-left: 45px;
+        }
+
+        .option {
+            flex: 1;
+            text-align: center;
+        }
+
+        .option input {
+            display: none;
+        }
+
+        .option label {
+            display: block;
+            padding: 12px 8px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .option label:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .option input:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Results styles */
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chart-container {
+            max-width: 500px;
+            margin: 0 auto 40px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.you {
+            background: rgba(102, 126, 234, 0.7);
+            border: 2px solid rgb(102, 126, 234);
+        }
+
+        .legend-color.uk {
+            background: rgba(255, 99, 132, 0.3);
+            border: 2px solid rgba(255, 99, 132, 0.8);
+        }
+
+        .scores-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .scores-table th,
+        .scores-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .scores-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .scores-table td:nth-child(2),
+        .scores-table td:nth-child(3),
+        .scores-table th:nth-child(2),
+        .scores-table th:nth-child(3) {
+            text-align: center;
+        }
+
+        .trait-table-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comparison {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .comparison.higher {
+            color: #4caf50;
+        }
+
+        .comparison.lower {
+            color: #f44336;
+        }
+
+        .trait-description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .trait-description h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .trait-description p {
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .score-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            float: right;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f4ff;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            .options {
+                flex-wrap: wrap;
+                margin-left: 0;
+            }
+            .option {
+                flex: 0 0 calc(20% - 8px);
+            }
+            .option label {
+                padding: 10px 5px;
+                font-size: 0.9em;
+            }
+            .scale-legend {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .scale-item {
+                flex: 0 0 calc(50% - 10px);
+            }
+            .scores-table {
+                font-size: 0.85em;
+            }
+            .scores-table th,
+            .scores-table td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HOME VIEW -->
+        <div id="home-view" class="view active">
+            <div class="hero">
+                <h1>Big Five Personality Test</h1>
+                <p>Discover your personality profile based on the scientifically validated Big Five Inventory (BFI-44) and see how you compare to the UK population.</p>
+
+                <div class="traits">
+                    <div class="trait">
+                        <div class="trait-icon">&#127775;</div>
+                        <div class="trait-name">Openness</div>
+                    </div>
+                    <div class="trait">
+                        <div class="trait-icon">&#128202;</div>
+                        <div class="trait-name">Conscientiousness</div>
+                    </div>
+                    <div class="trait">
+                        <div class="trait-icon">&#127881;</div>
+                        <div class="trait-name">Extraversion</div>
+                    </div>
+                    <div class="trait">
+                        <div class="trait-icon">&#129309;</div>
+                        <div class="trait-name">Agreeableness</div>
+                    </div>
+                    <div class="trait">
+                        <div class="trait-icon">&#127754;</div>
+                        <div class="trait-name">Neuroticism</div>
+                    </div>
+                </div>
+
+                <div class="info">
+                    <h3>About this test</h3>
+                    <ul>
+                        <li>44 questions measuring five core personality dimensions</li>
+                        <li>Takes approximately 5-10 minutes to complete</li>
+                        <li>Based on the BFI by John & Srivastava (1999)</li>
+                        <li>Compare your results to 386,000+ UK respondents</li>
+                    </ul>
+                </div>
+
+                <button class="btn" onclick="showView('questionnaire-view')">Start the Test</button>
+            </div>
+        </div>
+
+        <!-- QUESTIONNAIRE VIEW -->
+        <div id="questionnaire-view" class="view">
+            <div class="intro">
+                <h1>Personality Questionnaire</h1>
+                <p>Rate how much each statement describes you on a scale of 1 to 5.</p>
+            </div>
+
+            <div class="progress-text">Question <span id="answered">0</span> of 44 answered</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+
+            <div class="scale-legend">
+                <div class="scale-item"><span class="scale-number">1</span><br>Disagree strongly</div>
+                <div class="scale-item"><span class="scale-number">2</span><br>Disagree a little</div>
+                <div class="scale-item"><span class="scale-number">3</span><br>Neither agree nor disagree</div>
+                <div class="scale-item"><span class="scale-number">4</span><br>Agree a little</div>
+                <div class="scale-item"><span class="scale-number">5</span><br>Agree strongly</div>
+            </div>
+
+            <form id="questionnaire-form">
+                <div id="questions-container"></div>
+                <div class="submit-section">
+                    <button type="submit" class="btn" id="submit-btn">See My Results</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- RESULTS VIEW -->
+        <div id="results-view" class="view">
+            <div class="results-header">
+                <h1>Your Personality Profile</h1>
+                <p>Here's how your Big Five personality traits compare to the UK population average.</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color you"></div>
+                    <span>Your Scores</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color uk"></div>
+                    <span>UK Average</span>
+                </div>
+            </div>
+
+            <table class="scores-table">
+                <thead>
+                    <tr>
+                        <th>Trait</th>
+                        <th>Your Score</th>
+                        <th>UK Average</th>
+                        <th>Comparison</th>
+                    </tr>
+                </thead>
+                <tbody id="scores-tbody"></tbody>
+            </table>
+
+            <h2>Understanding Your Results</h2>
+            <div id="trait-descriptions"></div>
+
+            <div class="actions">
+                <button class="btn btn-secondary" onclick="resetTest()">Take Test Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BFI-44 Questions
+        const QUESTIONS = [
+            "Is talkative",
+            "Tends to find fault with others",
+            "Does a thorough job",
+            "Is depressed, blue",
+            "Is original, comes up with new ideas",
+            "Is reserved",
+            "Is helpful and unselfish with others",
+            "Can be somewhat careless",
+            "Is relaxed, handles stress well",
+            "Is curious about many different things",
+            "Is full of energy",
+            "Starts quarrels with others",
+            "Is a reliable worker",
+            "Can be tense",
+            "Is ingenious, a deep thinker",
+            "Generates a lot of enthusiasm",
+            "Has a forgiving nature",
+            "Tends to be disorganized",
+            "Worries a lot",
+            "Has an active imagination",
+            "Tends to be quiet",
+            "Is generally trusting",
+            "Tends to be lazy",
+            "Is emotionally stable, not easily upset",
+            "Is inventive",
+            "Has an assertive personality",
+            "Can be cold and aloof",
+            "Perseveres until the task is finished",
+            "Can be moody",
+            "Values artistic, aesthetic experiences",
+            "Is sometimes shy, inhibited",
+            "Is considerate and kind to almost everyone",
+            "Does things efficiently",
+            "Remains calm in tense situations",
+            "Prefers work that is routine",
+            "Is outgoing, sociable",
+            "Is sometimes rude to others",
+            "Makes plans and follows through with them",
+            "Gets nervous easily",
+            "Likes to reflect, play with ideas",
+            "Has few artistic interests",
+            "Likes to cooperate with others",
+            "Is easily distracted",
+            "Is sophisticated in art, music, or literature"
+        ];
+
+        // Scoring configuration
+        const SCORING = {
+            extraversion: { items: [1, 6, 11, 16, 21, 26, 31, 36], reverse: [6, 21, 31] },
+            agreeableness: { items: [2, 7, 12, 17, 22, 27, 32, 37, 42], reverse: [2, 12, 27, 37] },
+            conscientiousness: { items: [3, 8, 13, 18, 23, 28, 33, 38, 43], reverse: [8, 18, 23, 43] },
+            neuroticism: { items: [4, 9, 14, 19, 24, 29, 34, 39], reverse: [9, 24, 34] },
+            openness: { items: [5, 10, 15, 20, 25, 30, 35, 40, 41, 44], reverse: [35, 41] }
+        };
+
+        // UK population averages (from 386,375 respondents)
+        const UK_AVERAGES = {
+            extraversion: 3.24,
+            agreeableness: 3.74,
+            conscientiousness: 3.91,
+            neuroticism: 2.97,
+            openness: 3.67
+        };
+
+        // Trait metadata
+        const TRAIT_INFO = {
+            extraversion: {
+                name: 'Extraversion',
+                icon: '&#127881;',
+                description: 'Extraversion reflects sociability, assertiveness, and positive emotions. High scorers tend to be outgoing and energetic, while low scorers are more reserved and introspective.'
+            },
+            agreeableness: {
+                name: 'Agreeableness',
+                icon: '&#129309;',
+                description: 'Agreeableness reflects trust, altruism, and cooperation. High scorers tend to be compassionate and helpful, while low scorers may be more competitive or skeptical.'
+            },
+            conscientiousness: {
+                name: 'Conscientiousness',
+                icon: '&#128202;',
+                description: 'Conscientiousness reflects organization, dependability, and self-discipline. High scorers tend to be reliable and goal-oriented, while low scorers may be more spontaneous.'
+            },
+            neuroticism: {
+                name: 'Neuroticism',
+                icon: '&#127754;',
+                description: 'Neuroticism reflects emotional instability and negative emotions. High scorers may experience more stress and anxiety, while low scorers tend to be calmer and more emotionally stable.'
+            },
+            openness: {
+                name: 'Openness',
+                icon: '&#127775;',
+                description: 'Openness reflects creativity, curiosity, and appreciation for new experiences. High scorers tend to be imaginative and open-minded, while low scorers may prefer routine and familiarity.'
+            }
+        };
+
+        let radarChart = null;
+
+        // Initialize the questionnaire
+        function initQuestionnaire() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            QUESTIONS.forEach((question, index) => {
+                const qNum = index + 1;
+                const questionHtml = `
+                    <div class="question" id="question-${qNum}">
+                        <div class="question-header">
+                            <span class="question-number">${qNum}</span>
+                            <span class="question-text">${question}</span>
+                        </div>
+                        <div class="options">
+                            ${[1, 2, 3, 4, 5].map(i => `
+                                <div class="option">
+                                    <input type="radio" name="q${qNum}" id="q${qNum}_${i}" value="${i}" required>
+                                    <label for="q${qNum}_${i}">${i}</label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += questionHtml;
+            });
+
+            // Add change listener for progress
+            document.getElementById('questionnaire-form').addEventListener('change', updateProgress);
+        }
+
+        function updateProgress() {
+            const form = document.getElementById('questionnaire-form');
+            const answered = form.querySelectorAll('input[type="radio"]:checked').length;
+            const percentage = (answered / 44) * 100;
+
+            document.getElementById('progress').style.width = percentage + '%';
+            document.getElementById('answered').textContent = answered;
+
+            // Mark questions as answered
+            for (let i = 1; i <= 44; i++) {
+                const question = document.getElementById('question-' + i);
+                const isAnswered = form.querySelector('input[name="q' + i + '"]:checked');
+                if (isAnswered) {
+                    question.classList.add('answered');
+                } else {
+                    question.classList.remove('answered');
+                }
+            }
+        }
+
+        function calculateScores(responses) {
+            const scores = {};
+            for (const [trait, config] of Object.entries(SCORING)) {
+                let total = 0;
+                for (const item of config.items) {
+                    let value = responses[item - 1];
+                    if (config.reverse.includes(item)) {
+                        value = 6 - value;
+                    }
+                    total += value;
+                }
+                scores[trait] = Math.round((total / config.items.length) * 100) / 100;
+            }
+            return scores;
+        }
+
+        function showResults(scores) {
+            // Update table
+            const tbody = document.getElementById('scores-tbody');
+            tbody.innerHTML = '';
+
+            const traitOrder = ['extraversion', 'agreeableness', 'conscientiousness', 'neuroticism', 'openness'];
+
+            traitOrder.forEach(trait => {
+                const info = TRAIT_INFO[trait];
+                const userScore = scores[trait];
+                const ukAvg = UK_AVERAGES[trait];
+                const diff = userScore - ukAvg;
+
+                let comparisonHtml;
+                if (diff > 0.1) {
+                    comparisonHtml = `<span class="comparison higher">+${diff.toFixed(2)} above average</span>`;
+                } else if (diff < -0.1) {
+                    comparisonHtml = `<span class="comparison lower">${diff.toFixed(2)} below average</span>`;
+                } else {
+                    comparisonHtml = `<span class="comparison">About average</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="trait-table-name">
+                                <span class="trait-icon">${info.icon}</span>
+                                ${info.name}
+                            </div>
+                        </td>
+                        <td><strong>${userScore.toFixed(2)}</strong></td>
+                        <td>${ukAvg.toFixed(2)}</td>
+                        <td>${comparisonHtml}</td>
+                    </tr>
+                `;
+            });
+
+            // Update trait descriptions
+            const descriptionsContainer = document.getElementById('trait-descriptions');
+            descriptionsContainer.innerHTML = '';
+
+            traitOrder.forEach(trait => {
+                const info = TRAIT_INFO[trait];
+                descriptionsContainer.innerHTML += `
+                    <div class="trait-description">
+                        <h3><span>${info.icon}</span> ${info.name} <span class="score-display">${scores[trait].toFixed(2)}</span></h3>
+                        <p>${info.description}</p>
+                    </div>
+                `;
+            });
+
+            // Create radar chart
+            if (radarChart) {
+                radarChart.destroy();
+            }
+
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            radarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Extraversion', 'Agreeableness', 'Conscientiousness', 'Neuroticism', 'Openness'],
+                    datasets: [
+                        {
+                            label: 'Your Scores',
+                            data: [
+                                scores.extraversion,
+                                scores.agreeableness,
+                                scores.conscientiousness,
+                                scores.neuroticism,
+                                scores.openness
+                            ],
+                            backgroundColor: 'rgba(102, 126, 234, 0.3)',
+                            borderColor: 'rgb(102, 126, 234)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgb(102, 126, 234)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(102, 126, 234)'
+                        },
+                        {
+                            label: 'UK Average',
+                            data: [
+                                UK_AVERAGES.extraversion,
+                                UK_AVERAGES.agreeableness,
+                                UK_AVERAGES.conscientiousness,
+                                UK_AVERAGES.neuroticism,
+                                UK_AVERAGES.openness
+                            ],
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgba(255, 99, 132, 0.8)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(255, 99, 132, 0.8)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(255, 99, 132, 1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            min: 1,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            showView('results-view');
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function resetTest() {
+            document.getElementById('questionnaire-form').reset();
+            document.getElementById('progress').style.width = '0%';
+            document.getElementById('answered').textContent = '0';
+            document.querySelectorAll('.question').forEach(q => q.classList.remove('answered'));
+            showView('home-view');
+        }
+
+        // Form submission
+        document.getElementById('questionnaire-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const responses = [];
+            for (let i = 1; i <= 44; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) {
+                    alert('Please answer all questions.');
+                    return;
+                }
+                responses.push(parseInt(selected.value));
+            }
+
+            const scores = calculateScores(responses);
+            showResults(scores);
+        });
+
+        // Initialize on page load
+        initQuestionnaire();
+    </script>
+</body>
+</html>
